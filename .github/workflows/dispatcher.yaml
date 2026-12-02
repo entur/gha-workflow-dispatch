@@ -1,0 +1,65 @@
+name: Entur/Dispatcher
+
+on:
+  workflow_call:
+    inputs:
+      workflow_type:
+        description: 'The workflow type to trigger'
+        required: true
+        type: string
+      target_repository:
+        description: 'The target repository to trigger the workflow in'
+        required: true
+        type: string
+      payload:
+        description: 'The JSON payload to send'
+        required: false
+        type: string
+    outputs:
+        TRIGGER_RESPONSE:
+          description: "Response from dispatch workflow"
+          value: ${{ jobs.trigger.outputs.response }}
+
+jobs:
+
+    trigger:
+        runs-on: ubuntu-latest
+        # permissions: id-token: allows the job to request an oidc token
+        #
+        # GitHub sets two env vars in it: ACTIONS_ID_TOKEN_REQUEST_URL and ACTIONS_ID_TOKEN_REQUEST_TOKEN.
+        # The workflow still has to call that URL to get the signed JWT, and it can ask for a
+        # specific audience with &audience=entur-oss-dispatcher.
+        permissions:
+            id-token: write
+        outputs:
+          response: ${{ steps.trigger.outputs.response }} # TODO
+        steps:
+          - id: trigger
+            name: Trigger downstream CI
+            shell: bash
+            env:
+              WORKFLOW_TYPE: ${{ inputs.workflow_type }}
+              TARGET_REPOSITORY: ${{ inputs.target_repository }}
+              PAYLOAD: ${{ inputs.payload }}
+              AUDIENCE: entur-oss-dispatcher
+              CLOUD_RUN_URL: https://github-oss-dispatcher-620062935108.europe-west1.run.app
+            run: |
+                set -euo pipefail
+                # fetch OIDC token from Github
+                OIDC_TOKEN="$(curl -sS --fail-with-body \
+                -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+                "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${AUDIENCE}" | jq -r .value)"
+                echo "::add-mask::${OIDC_TOKEN}"
+
+                request_payload="$(jq -n \
+                --arg workflow_type "$WORKFLOW_TYPE" \
+                --arg target_repository "$TARGET_REPOSITORY" \
+                --arg payload "${PAYLOAD:-}" \
+                '{workflow_type: $workflow_type, target_repository: $target_repository}
+                + (if $payload != "" then {payload: ($payload | fromjson)} else {} end)')"
+
+                # send dispatch request to Cloud run service using token in header and Json body
+                curl -sS --fail-with-body \
+                -H "Authorization: Bearer ${OIDC_TOKEN}" \
+                -H "Content-Type: application/json" \
+                "${CLOUD_RUN_URL}" -d "$request_payload"
