@@ -1,0 +1,22 @@
+name: Entur/Dispatch/CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [make-workflow]
+
+jobs:
+  dispatch:
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/dispatch.yml
+    with:
+      workflow_type: build
+      target_repository: entur/oss-gp-infra
+      payload: '{"hello":"world"}'
+
+  show-output:
+    needs: dispatch
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "TRIGGER_RESPONSE = ${{ needs.dispatch.outputs.TRIGGER_RESPONSE }}"

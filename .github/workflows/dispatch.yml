@@ -1,4 +1,4 @@
-name: Entur/Dispatcher
+name: Entur/Dispatch
 
 on:
   workflow_call:
@@ -32,7 +32,7 @@ jobs:
         permissions:
             id-token: write
         outputs:
-          response: ${{ steps.trigger.outputs.response }} # TODO
+          response: ${{ steps.trigger.outputs.response }}
         steps:
           - id: trigger
             name: Trigger downstream CI
@@ -41,8 +41,8 @@ jobs:
               WORKFLOW_TYPE: ${{ inputs.workflow_type }}
               TARGET_REPOSITORY: ${{ inputs.target_repository }}
               PAYLOAD: ${{ inputs.payload }}
-              AUDIENCE: entur-oss-dispatcher
-              CLOUD_RUN_URL: https://github-oss-dispatcher-620062935108.europe-west1.run.app
+              AUDIENCE: entur-oss-dispatcher # TODO: add in var/secret
+              CLOUD_RUN_URL: https://github-oss-dispatcher-620062935108.europe-west1.run.app # TODO: add in var/secret
             run: |
                 set -euo pipefail
                 # fetch OIDC token from Github
@@ -59,7 +59,11 @@ jobs:
                 + (if $payload != "" then {payload: ($payload | fromjson)} else {} end)')"
 
                 # send dispatch request to Cloud run service using token in header and Json body
-                curl -sS --fail-with-body \
+                response="$(curl -sS --fail-with-body \
                 -H "Authorization: Bearer ${OIDC_TOKEN}" \
                 -H "Content-Type: application/json" \
-                "${CLOUD_RUN_URL}" -d "$request_payload"
+                "${CLOUD_RUN_URL}" -d "$request_payload")"
+                echo "$response"
+                # Send response to output and avoid cutoff
+                delim="EOF_$(openssl rand -hex 8)"
+                { echo "response<<${delim}"; echo "$response"; echo "${delim}"; } >> "$GITHUB_OUTPUT"
