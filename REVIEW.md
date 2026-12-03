@@ -1,7 +1,6 @@
 # Review: `.github/workflows/dispatcher.yaml`
 
 
-## Bug
 
 ### 1. The `TRIGGER_RESPONSE` output is always empty
 

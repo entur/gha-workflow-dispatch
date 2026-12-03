@@ -7,7 +7,7 @@ on:
         description: 'The workflow type to trigger'
         required: true
         type: string
-      target_repository:
+      target_repository: # whitelisting in infra-repo
         description: 'The target repository to trigger the workflow in'
         required: true
         type: string
@@ -41,8 +41,8 @@ jobs:
               WORKFLOW_TYPE: ${{ inputs.workflow_type }}
               TARGET_REPOSITORY: ${{ inputs.target_repository }}
               PAYLOAD: ${{ inputs.payload }}
-              AUDIENCE: entur-oss-dispatcher # TODO: add in var/secret
-              CLOUD_RUN_URL: https://github-oss-dispatcher-620062935108.europe-west1.run.app # TODO: add in var/secret
+              AUDIENCE: entur-oss-dispatcher # TODO: add in var
+              CLOUD_RUN_URL: https://github-oss-dispatcher-620062935108.europe-west1.run.app # TODO: add in org-secret we will not inherit secrets
             run: |
                 set -euo pipefail
                 # fetch OIDC token from Github
@@ -57,6 +57,7 @@ jobs:
                 --arg payload "${PAYLOAD:-}" \
                 '{workflow_type: $workflow_type, target_repository: $target_repository}
                 + (if $payload != "" then {payload: ($payload | fromjson)} else {} end)')"
+                + (if $payload != "" then {custom_payload: ($payload | fromjson)} else {} end)
 
                 # send dispatch request to Cloud run service using token in header and Json body
                 response="$(curl -sS --fail-with-body \
