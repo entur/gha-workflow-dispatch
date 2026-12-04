@@ -2,8 +2,14 @@ name: Entur/Dispatch/CI
 
 on:
   workflow_dispatch:
+    inputs:
+      payload:
+        description: 'JSON object sent as custom_payload'
+        required: false
+        type: string
+        default: '{"hello":"world"}'
   push:
-    branches: [make-workflow]
+    branches: [main, make-workflow]
 
 jobs:
   dispatch:
@@ -11,12 +17,15 @@ jobs:
       id-token: write
     uses: ./.github/workflows/dispatch.yml
     with:
-      workflow_type: build
-      target_repository: entur/oss-gp-infra
-      payload: '{"hello":"world"}'
+      workflow_type: test
+      target_repository: entur/gha-workflow-dispatch-test
+      # inputs.payload is empty on push, so fall back to the same default.
+      payload: ${{ inputs.payload || '{"hello":"world"}' }}
 
   show-output:
     needs: dispatch
     runs-on: ubuntu-latest
     steps:
-      - run: echo "TRIGGER_RESPONSE = ${{ needs.dispatch.outputs.TRIGGER_RESPONSE }}"
+      - env:
+          TRIGGER_RESPONSE: ${{ needs.dispatch.outputs.TRIGGER_RESPONSE }}
+        run: echo "TRIGGER_RESPONSE = ${TRIGGER_RESPONSE}"
