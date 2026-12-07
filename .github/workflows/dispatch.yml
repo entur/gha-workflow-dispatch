@@ -41,8 +41,8 @@ jobs:
               WORKFLOW_TYPE: ${{ inputs.workflow_type }}
               TARGET_REPOSITORY: ${{ inputs.target_repository }}
               PAYLOAD: ${{ inputs.payload }}
-              AUDIENCE: entur-oss-dispatcher # TODO: add in var
-              CLOUD_RUN_URL: https://github-oss-dispatcher-620062935108.europe-west1.run.app # TODO: add in org-secret we will not inherit secrets
+              AUDIENCE: ${{ secrets.WORKFLOW_DISPATCH_AUDIENCE }}
+              CLOUD_RUN_URL: ${{ secrets.WORKFLOW_DISPATCH_URL }}
             run: |
                 set -euo pipefail
 
