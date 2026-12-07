@@ -9,7 +9,7 @@ on:
         type: string
         default: '{"hello":"world"}'
   push:
-    branches: [main, make-workflow]
+    branches: [main]
 
 jobs:
   dispatch:
