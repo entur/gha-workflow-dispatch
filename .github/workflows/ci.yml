@@ -12,7 +12,12 @@ on:
     branches: [main]
 
 jobs:
-  dispatch:
+  verify-pr:
+    name: Verify PR
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: entur/gha-meta/.github/workflows/verify-pr.yml@v1
+
+  test-dispatch:
     permissions:
       id-token: write
     uses: ./.github/workflows/dispatch.yml
@@ -22,10 +27,21 @@ jobs:
       # inputs.payload is empty on push, so fall back to the same default.
       payload: ${{ inputs.payload || '{"hello":"world"}' }}
 
-  show-output:
+  test-show-output:
     needs: dispatch
     runs-on: ubuntu-latest
     steps:
       - env:
           TRIGGER_RESPONSE: ${{ needs.dispatch.outputs.TRIGGER_RESPONSE }}
         run: echo "TRIGGER_RESPONSE = ${TRIGGER_RESPONSE}"
+
+  update-lint-doc:
+    needs:
+      [
+      test-dispatch.
+      test-show-output
+      ]
+    uses: entur/gha-meta/.github/workflows/auto-doc.yml@v1
+    with:
+      workflow_file: .github/workflows/dispatch.yml
+      readme_file: README.md
