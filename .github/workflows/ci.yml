@@ -44,4 +44,4 @@ jobs:
     uses: entur/gha-meta/.github/workflows/auto-doc.yml@v1
     with:
       workflow_file: .github/workflows/dispatch.yml
-      readme_file: README.md
+      readme_file: README-dispatch.md
