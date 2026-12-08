@@ -1,0 +1,14 @@
+name: Entur/Dispatch/CD
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    uses: entur/gha-meta/.github/workflows/release.yml@v1
+    permissions:
+      issues: write
+      contents: write
+      pull-requests: write

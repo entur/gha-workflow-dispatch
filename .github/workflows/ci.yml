@@ -8,11 +8,21 @@ on:
         required: false
         type: string
         default: '{"hello":"world"}'
+  pull_request:
   push:
-    branches: [main, make-workflow]
+    branches-ignore: [main]
 
 jobs:
-  dispatch:
+  verify-pr:
+    name: Verify PR
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: entur/gha-meta/.github/workflows/verify-pr.yml@v1
+    permissions:
+      pull-requests: read
+
+  test-dispatch:
+    # Skip on pull_request: the push to the feature branch already runs it.
+    if: ${{ github.event_name != 'pull_request' }}
     permissions:
       id-token: write
     uses: ./.github/workflows/dispatch.yml
@@ -22,10 +32,22 @@ jobs:
       # inputs.payload is empty on push, so fall back to the same default.
       payload: ${{ inputs.payload || '{"hello":"world"}' }}
 
-  show-output:
-    needs: dispatch
+  test-show-output:
+    needs: test-dispatch
     runs-on: ubuntu-latest
     steps:
       - env:
-          TRIGGER_RESPONSE: ${{ needs.dispatch.outputs.TRIGGER_RESPONSE }}
+          TRIGGER_RESPONSE: ${{ needs.test-dispatch.outputs.TRIGGER_RESPONSE }}
         run: echo "TRIGGER_RESPONSE = ${TRIGGER_RESPONSE}"
+
+  # Regenerates the inputs/outputs tables in README-dispatch.md and commits them to the feature branch.
+  update-doc:
+    name: Update docs
+    if: ${{ github.event_name == 'push' }}
+    needs: [test-dispatch, test-show-output]
+    uses: entur/gha-meta/.github/workflows/auto-doc.yml@v1
+    permissions:
+      contents: write
+    with:
+      workflow_file: .github/workflows/dispatch.yml
+      readme_file: README-dispatch.md
