@@ -9,11 +9,23 @@ token. The dispatcher sends the event, so the caller needs no PAT or GitHub App.
 ## Inputs
 
 <!-- AUTO-DOC-INPUT:START - Do not remove or modify this section -->
+
+|                                        INPUT                                        |  TYPE  | REQUIRED | DEFAULT |                      DESCRIPTION                      |
+|-------------------------------------------------------------------------------------|--------|----------|---------|-------------------------------------------------------|
+|                <a name="input_payload"></a>[payload](#input_payload)                | string |  false   |         |               The JSON payload to send                |
+| <a name="input_target_repository"></a>[target_repository](#input_target_repository) | string |   true   |         | The target repository to trigger <br>the workflow in  |
+|       <a name="input_workflow_type"></a>[workflow_type](#input_workflow_type)       | string |   true   |         |             The workflow type to trigger              |
+
 <!-- AUTO-DOC-INPUT:END -->
 
 ## Outputs
 
 <!-- AUTO-DOC-OUTPUT:START - Do not remove or modify this section -->
+
+|                                       OUTPUT                                       |                  VALUE                   |           DESCRIPTION           |
+|------------------------------------------------------------------------------------|------------------------------------------|---------------------------------|
+| <a name="output_TRIGGER_RESPONSE"></a>[TRIGGER_RESPONSE](#output_TRIGGER_RESPONSE) | `"${{ jobs.trigger.outputs.response }}"` | Response from dispatch workflow |
+
 <!-- AUTO-DOC-OUTPUT:END -->
 
 ## How a request travels from input to target repository
