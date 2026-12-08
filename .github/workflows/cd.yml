@@ -2,25 +2,10 @@ name: Entur/Dispatch/CD
 
 on:
   workflow_dispatch:
-    inputs:
-      payload:
-        description: 'JSON object sent as custom_payload'
-        required: false
-        type: string
-        default: '{"hello":"world"}'
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: write
-
 jobs:
-  update-doc:
-    uses: entur/gha-meta/.github/workflows/auto-doc.yml@v1
-    with:
-      workflow_file: .github/workflows/dispatch.yml
-      readme_file: README-dispatch.md
   release:
     uses: entur/gha-meta/.github/workflows/release.yml@v1
     permissions:
